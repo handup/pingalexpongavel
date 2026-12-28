@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://b6w5ep2ef3h4k" path="res://assets/Board.png" id="6_p57ef"]
 [ext_resource type="AudioStream" uid="uid://b7xw07g4rp3o8" path="res://assets/blood_moon.ogg" id="7_u5sy4"]
 [ext_resource type="Script" uid="uid://ctd3jseqeqcwk" path="res://scenes/go_menu.gd" id="8_gee14"]
+[ext_resource type="Script" uid="uid://dp8s8ges60dwq" path="res://scenes/game_over_message.gd" id="9_0tnpc"]
 
 [node name="Game" type="Node2D" unique_id=1186145034]
 
@@ -54,4 +55,12 @@ offset_bottom = 8.0
 text = "Go Menu"
 script = ExtResource("8_gee14")
 
+[node name="GameOverMessage" type="Label" parent="." unique_id=259851254]
+offset_left = 515.0
+offset_top = 129.0
+offset_right = 555.0
+offset_bottom = 152.0
+script = ExtResource("9_0tnpc")
+
+[connection signal="gameOver" from="Arbitru\'" to="GameOverMessage" method="_on_arbitru_game_over"]
 [connection signal="pressed" from="GoMenu" to="Arbitru\'" method="_on_go_menu_pressed"]

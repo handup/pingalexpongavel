@@ -33,15 +33,6 @@ offset_bottom = 430.0
 text = "Clanker Smacker"
 icon = ExtResource("2_v8v1b")
 
-[node name="Back" type="Button" parent="TextureRect" unique_id=833608742]
-layout_mode = 0
-offset_left = 476.0
-offset_top = 444.0
-offset_right = 678.0
-offset_bottom = 580.0
-text = "Back"
-icon = ExtResource("2_v8v1b")
-
 [node name="Title" type="Label" parent="TextureRect" unique_id=1778547716]
 layout_mode = 0
 offset_left = 531.0
@@ -53,4 +44,3 @@ text = "PONG"
 
 [connection signal="pressed" from="TextureRect/LocalVs" to="." method="_on_local_vs_pressed"]
 [connection signal="pressed" from="TextureRect/AIVs" to="." method="_on_ai_vs_pressed"]
-[connection signal="pressed" from="TextureRect/Back" to="." method="_on_back_pressed"]

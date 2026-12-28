@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 const SPEED = 650.0
-@onready var ball: CharacterBody2D = $"../Ball"
+@onready var ball: RigidBody2D = $"../Ball"
 
 func _physics_process(delta: float) -> void:
 	if Globals.gameMode == "Local":

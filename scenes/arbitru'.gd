@@ -10,6 +10,8 @@ const GAME_MODE_MANAGER = preload("uid://b2xl2okgcg5yb")
 var Player_score = 0
 var Enemy_score = 0
 
+signal gameOver(winner)
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass # Replace with function body.
@@ -18,11 +20,15 @@ func increasePlayerScore():
 	Player_score += 1
 	print(Player_score)
 	player_score.text = str(Player_score)
+	if Player_score == 10:
+		gameOver.emit("Player")
 
 func increaseEnemyScore():
 	Enemy_score += 1
 	print(Enemy_score)
 	enemy_score.text = str(Enemy_score)
+	if Enemy_score == 10:
+		gameOver.emit("Enemy")
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
