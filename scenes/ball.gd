@@ -11,7 +11,6 @@ const states = ["sticky", "bounce"]
 var currentState = "sticky"
 
 var has_hit_ceiling_after_paddle_hit = false
-signal brick_broken
 signal paddle_hit
 
 var randomPos = 0
