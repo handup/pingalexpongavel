@@ -1,45 +1,53 @@
-extends RigidBody2D
-@onready var player: Node2D = $"../Player"
+extends CharacterBody2D
+@onready var trail: Sprite2D = $Trail
+@onready var player_1: Node2D = $"../Player"
+@onready var player_2: CharacterBody2D = $"../Player2"
+@onready var timer: Timer = $RespawnTimer
+@onready var texture_rect: TextureRect = $"../../TextureRect"
+@onready var sound_effect: AudioStreamPlayer2D = $SoundEffect
+@onready var background_muzak: AudioStreamPlayer2D = $"../../BackgroundMuzak"
 
-const initial_speed = 500
+const SPEED = 700
+var bounces = 0 # maybe todo increase sound effect pitch and ball color too
+const CENTER_COORDS = Vector2(562.0, 323.5)
 
-var max_x_speed = initial_speed 
-var max_y_speed = initial_speed 
-
-const states = ["sticky", "bounce"]
-
-var currentState = "sticky"
-
-var has_hit_ceiling_after_paddle_hit = false
-signal paddle_hit
-
-var randomPos = 0
-
-# Called when the node enters the scene tree for the first time.
+func respawn():
+	bounces = 0
+	velocity.y = 0
+	velocity.x = 0
+	trail.visible = false
+	position = CENTER_COORDS # get by texture_rect.position
+	timer.start()
+	background_muzak.pitch_scale = 1
+	
 func _ready() -> void:
-	linear_velocity = Vector2()
-	position = Vector2(562, 323.5)
-	apply_central_impulse(Vector2(initial_speed, initial_speed))
+	print(texture_rect.position)
+	timer.start()
 
-func speed_change() -> void:
-	if (Vector2(max_x_speed, max_y_speed).length() <= 2000):
-		max_x_speed *= 1.05
-		max_y_speed *= 1.05
+func _physics_process(delta):
+	var collision = move_and_collide(velocity * delta)
+	if collision:
+		sound_effect.play(0)
+		var collider = collision.get_collider()
+		bounces += 1
+		background_muzak.pitch_scale *= 1.01
+		velocity = velocity.bounce(collision.get_normal())
+		if bounces < 20:
+			velocity *= 1.05
+		
+		if collider.name == "CharacterBody2D":
+			if collider.velocity.y * velocity.y < 0:
+				velocity.y *= -1
+				velocity *= 0.85
+			else:
+				velocity *= 1.25
+			position += velocity.normalized() * 20 # attempt to fix buggy behaviour when hitting the ball with the top or bottom of the paddle
+	trail.rotation = velocity.angle() + deg_to_rad(45)
 
-func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
-	var pos = state.get_contact_collider_position(0) # ball
-	var obj = state.get_contact_collider_object(0)
-	if obj != null:
-		speed_change()
-		paddle_hit.emit()
-		var relative : float = pos.x - obj.position.x
-		var speed := state.linear_velocity.length()
-		state.linear_velocity = Vector2.RIGHT.rotated(-funky_trans_moment(relative)) * max_x_speed
 
-func hit_stop(duration: float = 0.03, time_scale_value: float = 0.03) -> void:
-	Engine.time_scale = time_scale_value
-	await get_tree().create_timer(duration, true, false, true).timeout
-	Engine.time_scale = 1.0
-			
-func funky_trans_moment(x):
-	return PI/2 - x * PI/240
+func _on_timer_timeout() -> void:
+	timer.stop()
+	velocity.x = SPEED * [-1, 1].pick_random()
+	velocity = velocity.rotated(randf_range(-deg_to_rad(20), deg_to_rad(20)))
+	trail.rotation = velocity.angle() + deg_to_rad(45)
+	trail.visible = true

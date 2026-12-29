@@ -1,7 +1,7 @@
 extends Area2D
 
 @onready var arbitru_: Node2D = $"../../../Arbitru'"
-@onready var BALL: RigidBody2D = $"../../Ball"
+@onready var BALL: CharacterBody2D = $"../../Ball"
 @onready var timer: Timer = $"../Timer"
 @onready var goal_sound_left: AudioStreamPlayer2D = $GoalSoundLeft
 
@@ -17,5 +17,5 @@ func _on_body_entered(body: Node2D) -> void:
 	if(body.name == "Ball"):
 		goal_sound_left.play(0)
 		arbitru_.increaseEnemyScore()
-		# BALL.respawn()
+		BALL.respawn()
 		
